@@ -66,7 +66,8 @@ def load() -> Settings:
         "warehouse": _env("SNOWFLAKE_WAREHOUSE", "O2C_WH"),
         "database": _env("O2C_DATABASE", "O2C"),
         "connector_role": _env("O2C_CONNECTOR_ROLE", "O2C_INGEST"),
-        "kafka_bootstrap": f"localhost:{_env('KAFKA_PORT', '19092')}",
+        # 127.0.0.1, as published and advertised by docker-compose.yml (not localhost).
+        "kafka_bootstrap": f"127.0.0.1:{_env('KAFKA_PORT', '19092')}",
         "connect_url": f"http://127.0.0.1:{_env('CONNECT_PORT', '18083')}",
     }
 
