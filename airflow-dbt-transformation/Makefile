@@ -1,4 +1,6 @@
 AIRFLOW_CONTAINER = localstack-mwaa-000000000000-us-east-1-my-mwaa-env
+# the versions in requirements.txt are pinned to match this Airflow version
+AIRFLOW_VERSION = 3.0.6
 
 usage:		## Shows usage for this Makefile
 	@cat Makefile | grep -E '^[a-zA-Z_-]+:.*?## .*$$' | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
@@ -22,6 +24,7 @@ init:      ## Initialize the Airflow environment in LocalStack MWAA
 	awslocal s3 cp requirements.txt s3://snowflake-airflow/
 	-docker rm -f $(AIRFLOW_CONTAINER)
 	awslocal mwaa create-environment --dag-s3-path /dags \
+		--airflow-version $(AIRFLOW_VERSION) \
 		--requirements-s3-path /requirements.txt \
 		--execution-role-arn arn:aws:iam::000000000000:role/airflow-role \
 		--network-configuration {} \
