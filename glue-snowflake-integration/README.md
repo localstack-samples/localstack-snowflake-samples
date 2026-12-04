@@ -27,7 +27,7 @@ glue-snowflake-integration/
 - Docker with Docker Compose
 - Terraform, [`tflocal`](https://github.com/localstack/terraform-local) and [`awslocal`](https://github.com/localstack/awscli-local)
 - [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/installation/installation) (`snow`) and `jq`, for `make test`
-- Make and `wget`
+- Make and `curl`
 
 Run `make install` to install `tflocal`, `awslocal` and the Snowflake CLI with pip.
 
