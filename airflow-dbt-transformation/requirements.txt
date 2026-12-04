@@ -1,15 +1,9 @@
-# The environment runs Airflow 3.0.6 on Python 3.12 (`--airflow-version` in the
-# Makefile). Pin Airflow and the packages its image already ships, so that
-# installing dbt cannot upgrade Airflow itself: an upgraded Airflow no longer
-# matches the environment's metadata database and fails to start.
-# The first three versions are the ones in the Airflow constraints file:
-# https://raw.githubusercontent.com/apache/airflow/constraints-3.0.6/constraints-3.12.txt
-# That file cannot be used as `--constraint` here, because dbt needs newer
-# protobuf and isodate versions than it allows.
-apache-airflow==3.0.6
-apache-airflow-providers-snowflake==6.4.0
-snowflake-connector-python==3.17.2
-astronomer-cosmos==1.16.0
-# the newest dbt releases that work with snowflake-connector-python 3.x
-dbt-core==1.10.23
-dbt-snowflake==1.10.5
+# What Airflow itself imports to load and run the DAG. dbt is not in this list:
+# Cosmos installs it into a separate virtual environment (see airflow_dag.py).
+# The constraints file of the environment's Airflow and Python version
+# (`AIRFLOW_VERSION` in the Makefile, Python 3.12) keeps `pip` from upgrading
+# Airflow or the packages its image ships.
+--constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.0.6/constraints-3.12.txt
+apache-airflow-providers-snowflake
+snowflake-connector-python
+astronomer-cosmos
