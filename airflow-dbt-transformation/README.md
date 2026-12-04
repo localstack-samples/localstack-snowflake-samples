@@ -43,6 +43,8 @@ Run the following command to initialize the Airflow environment in LocalStack (t
 make init
 ```
 
+The environment runs Airflow 3.0.6 (`AIRFLOW_VERSION` in the `Makefile`), and `requirements.txt` pins `apache-airflow` and the other packages to versions that match it. Keep the two in sync: without the pins, `pip` upgrades Airflow itself while installing dbt, and the Airflow services then fail to start with `Database migration required`. To use another Airflow version, change `AIRFLOW_VERSION` and take the pins from the [constraints file](https://airflow.apache.org/docs/apache-airflow/stable/installation/installing-from-pypi.html#constraints-files) of that version.
+
 After deploying the Airflow environment, you should be able to request its details, and extract the webserver URL:
 ```
 awslocal mwaa get-environment --name my-mwaa-env
