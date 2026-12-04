@@ -25,7 +25,7 @@ poll() {
 airflow() { docker exec "$CONTAINER" airflow "$@" 2>/dev/null; }
 diagnostics() {
   docker inspect "$CONTAINER" --format '{{json .NetworkSettings.Networks}}' | jq -c 'keys' || true
-  docker exec "$CONTAINER" bash -c 'ls -la /opt/airflow/dags; pip show apache-airflow astronomer-cosmos dbt-snowflake 2>&1 | grep -E "^(Name|Version)"' || true
+  docker exec "$CONTAINER" bash -c 'ls -la /opt/airflow/dags; pip show apache-airflow astronomer-cosmos 2>&1 | grep -E "^(Name|Version)"; $AIRFLOW_HOME/dbt_venv/bin/dbt --version' || true
   docker exec "$CONTAINER" airflow dags list-import-errors || true
   docker exec "$CONTAINER" bash -c 'tail -n 40 $(find /opt/airflow/logs -path "*query_result_data*" -name "*.log" | head -1)' || true
   docker logs --tail 80 "$CONTAINER" 2>&1 | grep -v SyntaxWarning || true
@@ -43,7 +43,8 @@ echo "PASS: MWAA environment is available"
 make deploy
 dag_synced() { docker exec "$CONTAINER" test -f /opt/airflow/dags/airflow_dag.py -a -d /opt/airflow/dags/macros; }
 poll "the DAG files to be synced from S3" 30 10 dag_synced
-requirements_installed() { docker exec "$CONTAINER" bash -c "pip show astronomer-cosmos dbt-snowflake" > /dev/null 2>&1; }
+# dbt is not among them: Cosmos installs it into its own virtual environment in the first dbt task
+requirements_installed() { docker exec "$CONTAINER" bash -c "pip show astronomer-cosmos" > /dev/null 2>&1; }
 poll "the requirements to be installed" 60 10 requirements_installed
 echo "PASS: DAG files synced and requirements installed"
 
@@ -74,6 +75,18 @@ if [ "$state" != "success" ]; then
   exit 1
 fi
 echo "PASS: the dbt seeds, models and the PREPPED_DATA query succeeded"
+
+# dbt ran from its own virtual environment, and installing the requirements left Airflow's environment alone
+docker exec "$CONTAINER" bash -c '$AIRFLOW_HOME/dbt_venv/bin/dbt --version'
+installed=$(docker exec "$CONTAINER" bash -c "pip list --format json" 2>/dev/null)
+airflow_version=$(jq -r '.[] | select(.name == "apache-airflow") | .version' <<< "$installed")
+expected_version=$(sed -n 's/^AIRFLOW_VERSION = //p' Makefile)
+if [ "$airflow_version" != "$expected_version" ] || jq -e 'any(.[]; .name | startswith("dbt-"))' <<< "$installed" > /dev/null; then
+  echo "Test failed: expected Airflow $expected_version without dbt in Airflow's environment, found Airflow $airflow_version and:"
+  jq -r '.[] | select(.name | startswith("dbt-")) | "\(.name) \(.version)"' <<< "$installed"
+  exit 1
+fi
+echo "PASS: Airflow is still $airflow_version and dbt is installed only in the virtual environment"
 
 snow connection add --connection-name airflow-dbt --user test --password test --account test \
   --host snowflake.localhost.localstack.cloud --port 4567 --no-interactive > /dev/null 2>&1 || true
