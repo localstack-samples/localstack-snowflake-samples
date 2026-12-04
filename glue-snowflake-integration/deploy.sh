@@ -24,14 +24,13 @@ echo "📥 Downloading dependencies..."
 rm -rf jars && mkdir jars
 
 # Glue 4.0 runs Spark 3.3, so use the connector build for Spark 3.3
-MAVEN_REPO=${MAVEN_REPO:-https://repo1.maven.org/maven2}
-for jar in \
-  net/snowflake/snowflake-jdbc/3.20.0/snowflake-jdbc-3.20.0.jar \
-  net/snowflake/spark-snowflake_2.12/2.16.0-spark_3.3/spark-snowflake_2.12-2.16.0-spark_3.3.jar; do
+for url in \
+  https://repo1.maven.org/maven2/net/snowflake/snowflake-jdbc/3.20.0/snowflake-jdbc-3.20.0.jar \
+  https://repo1.maven.org/maven2/net/snowflake/spark-snowflake_2.12/2.16.0-spark_3.3/spark-snowflake_2.12-2.16.0-spark_3.3.jar; do
   # -f fails on an HTTP error, -sS hides the progress bar but prints the error
   if ! curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 \
-      -o "jars/$(basename "$jar")" "$MAVEN_REPO/$jar"; then
-    echo "❌ Could not download $MAVEN_REPO/$jar"
+      -o "jars/$(basename "$url")" "$url"; then
+    echo "❌ Could not download $url"
     exit 1
   fi
 done
