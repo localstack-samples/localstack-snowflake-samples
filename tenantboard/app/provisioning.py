@@ -25,8 +25,6 @@ INIT_DIR = SAMPLE_ROOT / "init"
 DEPLOY_MARKER = "-- @deploy:"
 SCHEMA = "APP"
 GRANTS_FILE = "04_grants.sf.sql"
-# Load order matters only for readability; there are no enforced foreign keys.
-TENANT_TABLES = ("MERCHANTS", "CUSTOMERS", "ORDERS", "LINE_ITEMS")
 
 IDENTIFIER_PATTERN = re.compile(r"^[A-Z][A-Z0-9_]{0,254}$")
 
@@ -166,49 +164,16 @@ def policy_refs(conn: SnowflakeConnection, database: str, table: str) -> list[Po
 
 
 def clone_database(conn: SnowflakeConnection, source: str, target: str) -> None:
-    """CREATE DATABASE target CLONE source, provisioned with the source's policies and grants.
+    """CREATE DATABASE target CLONE source, plus the grants.
 
-    Every policy reference the source's tables carry (POLICY_REFERENCES) is
-    ensured on the clone, pointing at the clone's own copy of the policy, and
-    the grants are applied (a clone never copies grants on the database
-    itself). Each test database therefore matches production exactly.
+    The clone carries the source's policies itself: CLONE copies the policy
+    objects, and the cloned tables reference the clone's own copies
+    (tests/test_isolation.py asserts it). Only the grants are applied here,
+    because a clone never copies grants on the database itself.
 
-    The step is driven by the *source's* references, not by a list in code: a
-    source table without a policy yields a clone without one, so the leak test
-    fails when the policy is removed from init/.
+    A source table without a policy yields a clone without one, so the leak
+    test fails when the policy is removed from init/.
     """
     source, target = _identifier(source), _identifier(target)
     query(conn, f"CREATE OR REPLACE DATABASE {target} CLONE {source}")
-    query(conn, f"USE DATABASE {target}")
-    # The clone's own copy of every policy (CREATE ... IF NOT EXISTS).
-    run_script(conn, deployable_sql(only="02_policies.sf.sql"))
-    statements: list[str] = []
-    for table in TENANT_TABLES:
-        have = policy_refs(conn, target, table)
-        for ref in policy_refs(conn, source, table):
-            own = PolicyRef(ref.kind, target, ref.schema, ref.name, ref.column, ref.arg_columns)
-            if own in have:
-                continue
-            policy = f"{target}.{_identifier(ref.schema)}.{_identifier(ref.name)}"
-            fqtn = f"{target}.{SCHEMA}.{table}"
-            if ref.kind == "ROW_ACCESS_POLICY":
-                cols = ", ".join(_identifier(c) for c in ref.arg_columns)
-                add = f"ADD ROW ACCESS POLICY {policy} ON ({cols})"
-                # A table carries at most one row access policy. If the clone still
-                # references the source's, swap it in one statement so the table is
-                # never unprotected.
-                stale = next((h for h in have if h.kind == ref.kind), None)
-                if stale:
-                    old = ".".join(_identifier(part) for part in (stale.database, stale.schema, stale.name))
-                    add = f"DROP ROW ACCESS POLICY {old}, {add}"
-                statements.append(f"ALTER TABLE {fqtn} {add}")
-            elif ref.kind == "MASKING_POLICY" and ref.column:
-                column = _identifier(ref.column)
-                if any(h.kind == ref.kind and h.column == ref.column for h in have):
-                    statements.append(f"ALTER TABLE {fqtn} MODIFY COLUMN {column} UNSET MASKING POLICY")
-                statements.append(f"ALTER TABLE {fqtn} MODIFY COLUMN {column} SET MASKING POLICY {policy}")
-            else:
-                raise RuntimeError(f"unexpected policy reference {ref}")
-    for statement in statements:
-        query(conn, statement)
     apply_grants(conn, target)

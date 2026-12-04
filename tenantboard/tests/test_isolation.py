@@ -104,6 +104,20 @@ def test_app_layer_filter_alone_isolates_the_tenant(settings: Settings, dataset)
     assert summary.revenue == expected_summary(dataset, "ACME")["revenue"]
 
 
+@pytest.mark.parametrize("table", TENANT_TABLES)
+def test_a_clone_references_its_own_policies(admin, worker_db, table):
+    """CLONE must leave each table on the clone's copy of every policy, never on the template's.
+
+    provisioning.clone_database repairs nothing, so a clone whose references
+    point at another database (or are missing) fails here.
+    """
+    expected = {provisioning.PolicyRef("ROW_ACCESS_POLICY", worker_db, "APP", "TENANT_ISOLATION", None, ("TENANT_ID",))}
+    if table == "CUSTOMERS":
+        expected.add(provisioning.PolicyRef("MASKING_POLICY", worker_db, "APP", "EMAIL_MASK", "EMAIL", ()))
+
+    assert set(provisioning.policy_refs(admin, worker_db, table)) == expected
+
+
 def test_detaching_the_policy_exposes_every_tenant(settings: Settings, dataset, worker_db):
     """The control for the leak test: on a scratch clone, drop the policy and the same raw SELECT leaks."""
     scratch = f"{worker_db}_LEAK"
