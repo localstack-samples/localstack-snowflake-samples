@@ -26,6 +26,7 @@ services:
   snowflake:
     container_name: lambda-snowpark-snowflake
     image: ${SNOWFLAKE_IMAGE:-localstack/snowflake:latest}
+    pull_policy: always
     ports:
       # 4566 is taken by LocalStack for AWS, so the host reaches Snowflake on 4567
       - "127.0.0.1:4567:4566"

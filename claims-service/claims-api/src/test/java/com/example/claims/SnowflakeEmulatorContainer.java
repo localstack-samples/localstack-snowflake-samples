@@ -3,6 +3,7 @@ package com.example.claims;
 import java.time.Duration;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.images.PullPolicy;
 import org.testcontainers.utility.DockerImageName;
 
 /**
@@ -23,6 +24,8 @@ public final class SnowflakeEmulatorContainer extends GenericContainer<Snowflake
 
     public SnowflakeEmulatorContainer() {
         super(DockerImageName.parse(System.getenv().getOrDefault("SNOWFLAKE_IMAGE", DEFAULT_IMAGE)));
+        // pull every time: a cached :latest can be an older release
+        withImagePullPolicy(PullPolicy.alwaysPull());
         withExposedPorts(PORT);
         withEnv("LOCALSTACK_AUTH_TOKEN", authToken());
         waitingFor(Wait.forHttps("/")

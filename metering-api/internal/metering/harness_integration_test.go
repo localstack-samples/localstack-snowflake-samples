@@ -91,9 +91,10 @@ func startEmulator(ctx context.Context) (func(), error) {
 	const host = "snowflake.localhost.localstack.cloud" // resolves to 127.0.0.1
 	ctr, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
 		ContainerRequest: testcontainers.ContainerRequest{
-			Image:        image,
-			ExposedPorts: []string{"4566/tcp"},
-			Env:          map[string]string{"LOCALSTACK_AUTH_TOKEN": token},
+			Image:           image,
+			AlwaysPullImage: true, // a cached :latest can be an older release
+			ExposedPorts:    []string{"4566/tcp"},
+			Env:             map[string]string{"LOCALSTACK_AUTH_TOKEN": token},
 			WaitingFor: wait.ForHTTP("/").
 				WithPort("4566/tcp").
 				WithTLS(true, &tls.Config{ServerName: host}).

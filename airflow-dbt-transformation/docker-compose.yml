@@ -28,6 +28,7 @@ services:
   snowflake:
     container_name: localstack-snowflake
     image: ${SNOWFLAKE_IMAGE:-localstack/snowflake:latest}
+    pull_policy: always
     ports:
       - "127.0.0.1:4567:4566"
     environment:

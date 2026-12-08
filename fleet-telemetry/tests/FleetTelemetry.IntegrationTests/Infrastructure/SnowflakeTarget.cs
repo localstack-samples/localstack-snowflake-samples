@@ -4,6 +4,7 @@ using System.Text;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Configurations;
 using DotNet.Testcontainers.Containers;
+using DotNet.Testcontainers.Images;
 using FleetTelemetry.Data;
 
 [assembly: AssemblyFixture(typeof(FleetTelemetry.IntegrationTests.Infrastructure.SnowflakeTarget))]
@@ -59,6 +60,7 @@ public sealed class SnowflakeTarget : IAsyncLifetime
         }
 
         _container = new ContainerBuilder(Env("SNOWFLAKE_IMAGE", "localstack/snowflake:latest"))
+            .WithImagePullPolicy(PullPolicy.Always) // a cached :latest can be an older release
             .WithPortBinding(EmulatorPort, assignRandomHostPort: true)
             .WithEnvironment("LOCALSTACK_AUTH_TOKEN", RequireEnv("LOCALSTACK_AUTH_TOKEN"))
             .WithResourceMapping(new DirectoryInfo(SqlScripts.Directory), "/etc/localstack/init/ready.d/")

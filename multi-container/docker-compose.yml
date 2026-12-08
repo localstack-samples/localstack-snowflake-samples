@@ -2,6 +2,7 @@ services:
   localstack-snowflake:
     container_name: "localstack-snowflake"
     image: ${SNOWFLAKE_IMAGE:-localstack/snowflake:latest}
+    pull_policy: always
     networks:
       - localstack
     ports:
