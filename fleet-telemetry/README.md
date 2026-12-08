@@ -1,6 +1,6 @@
 # Fleet Telemetry
 
-A fleet telemetry service for a logistics company, built with ASP.NET Core minimal APIs on the official `Snowflake.Data` driver: vehicles post JSON pings with GPS, speed, fuel and engine diagnostics, and operations dashboards query trips, harsh braking, idling, fault codes and daily fleet KPIs. It shows how a .NET team develops and tests against Snowflake-Next on a laptop, with `dotnet run`, xUnit and Testcontainers.
+A fleet telemetry service for a logistics company, built with ASP.NET Core minimal APIs on the official `Snowflake.Data` driver: vehicles post JSON pings with GPS, speed, fuel and engine diagnostics, and operations dashboards query trips, harsh braking, idling, fault codes and daily fleet KPIs. It shows how a .NET team develops and tests against LocalStack for Snowflake on a laptop, with `dotnet run`, xUnit and Testcontainers.
 
 ## Architecture
 

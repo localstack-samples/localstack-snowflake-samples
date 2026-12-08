@@ -6,7 +6,7 @@ How data gets in, how the dbt project is layered, where each target builds, and 
 
 | Component | Runs where | Role |
 | --- | --- | --- |
-| `localstack/snowflake-next` | Docker, `127.0.0.1:${SNOWFLAKE_PORT}` | The warehouse: stages, tables, MERGE, CLONE, snapshots |
+| `localstack/snowflake` | Docker, `127.0.0.1:${SNOWFLAKE_PORT}` | The warehouse: stages, tables, MERGE, CLONE, snapshots |
 | `init/01_platform.sf.sql` | Inside the emulator at startup | What an admin provides: warehouse `TRANSFORMING`, role `TRANSFORMER`, user `SAMPLE_SVC`, database `SLIM_CI` |
 | `slim_ci_lab.loader` | Host or CI runner | Download, verify, downsample, `PUT`, `COPY INTO` |
 | dbt Core + dbt-snowflake | Host or CI runner | Models, tests, unit tests, snapshot, state comparison |

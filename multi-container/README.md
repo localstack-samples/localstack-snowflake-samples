@@ -4,7 +4,7 @@ This sample demonstrates how to run LocalStack for Snowflake and LocalStack for 
 
 ## Prerequisites
 
-- A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing) with access to the Snowflake Next preview. Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
+- A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing). Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
 - [Docker](https://docs.docker.com/get-docker/) with Docker Compose
 - [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/installation/installation) (`snow`) and `jq`, to run `make test`
 
@@ -12,7 +12,7 @@ This sample demonstrates how to run LocalStack for Snowflake and LocalStack for 
 
 `docker-compose.yml` runs two containers on a Docker bridge network named `localstack`:
 
-- `localstack-snowflake`: the Snowflake emulator ([`localstack/snowflake-next`](https://hub.docker.com/r/localstack/snowflake-next)), published on host port 4567
+- `localstack-snowflake`: LocalStack for Snowflake ([`localstack/snowflake`](https://hub.docker.com/r/localstack/snowflake)), published on host port 4567
 - `localstack-aws`: the AWS emulator (`localstack/localstack`), on port 4566
 
 Both ports are published on `127.0.0.1` only.
@@ -155,6 +155,6 @@ rm -rf ./volume
 
 ## References
 
-- [`localstack/snowflake-next` on Docker Hub](https://hub.docker.com/r/localstack/snowflake-next): configuration options of the Snowflake Next emulator, including `SF_HOSTNAMES` and `SF_S3_ENDPOINT`
+- [`localstack/snowflake` on Docker Hub](https://hub.docker.com/r/localstack/snowflake): configuration options of LocalStack for Snowflake, including `SF_HOSTNAMES` and `SF_S3_ENDPOINT`
 - [LocalStack for Snowflake Configuration](https://docs.localstack.cloud/snowflake/capabilities/configuration/): configuration of the generally available emulator
 - [LocalStack Multi-Service Networking](https://docs.localstack.cloud/references/network-troubleshooting/): network troubleshooting and configuration for multi-container setups

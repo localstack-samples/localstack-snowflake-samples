@@ -8,8 +8,8 @@ The demo features a single-page web application (powered by Node.js) displaying 
 
 ## Prerequisites
 - A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing). Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
-- [`lstk`](https://docs.localstack.cloud/snowflake/developer-tools/lstk/) 1.3.0 or later, with the [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/) environment variable set
-- The [Snowflake Next emulator](https://hub.docker.com/r/localstack/snowflake-next) (`localstack/snowflake-next`), which `lstk` pulls for you
+- [`lstk`](https://docs.localstack.cloud/snowflake/developer-tools/lstk/) 2.0.0 or later, with the [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/) environment variable set
+- [LocalStack for Snowflake](https://hub.docker.com/r/localstack/snowflake) (`localstack/snowflake`), which `lstk` pulls for you
 - [Snowflake CLI](https://github.com/snowflakedb/snowflake-cli) with a `local` profile configured (more details below)
 - Node.js & `npm` installed
 
@@ -28,11 +28,11 @@ You can follow the instructions below to run the application manually.
 
 ## Start the Snowflake emulator
 
-Start the Snowflake Next emulator:
+Start LocalStack for Snowflake:
 
 ```bash
 LOCALSTACK_DNS_NAME_PATTERNS_TO_RESOLVE_UPSTREAM=demo-citibike-data.s3.amazonaws.com \
-lstk start --type snowflake --image localstack/snowflake-next:latest
+lstk start --type snowflake
 ```
 
 `lstk` passes `LOCALSTACK_`-prefixed variables to the container without the prefix. `DNS_NAME_PATTERNS_TO_RESOLVE_UPSTREAM` sends requests for `demo-citibike-data.s3.amazonaws.com` to the real S3 service, so the emulator can read the public Citibike data. The emulator is Snowflake only and does not emulate S3 itself.
