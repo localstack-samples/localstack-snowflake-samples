@@ -142,6 +142,16 @@ class LogTailTest(unittest.TestCase):
         tail = report.log_tail(LOG, lines=2)
         self.assertEqual(tail, "'''\n##[error]Process completed with exit code 2.")
 
+    def test_ends_where_make_reports_the_failed_target(self):
+        log = (
+            "##[group]Run make test\nFAILED test_x\nmake: *** [Makefile:49: test] Error 1\n"
+            "service log line\n##[error]Process completed with exit code 2.\n"
+        )
+        self.assertEqual(
+            report.log_tail(log),
+            "##[group]Run make test\nFAILED test_x\nmake: *** [Makefile:49: test] Error 1",
+        )
+
     def test_log_without_an_error_line_keeps_its_end(self):
         self.assertEqual(report.log_tail("a\nb\nc", lines=2), "b\nc")
         self.assertEqual(report.log_tail(""), "")

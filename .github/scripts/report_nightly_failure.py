@@ -51,6 +51,7 @@ _TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z ?")
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _STEP_EXIT = "##[error]Process completed with exit code"
 _STEP_START = "##[group]Run "
+_MAKE_ERROR = re.compile(r"^make(\[\d+\])?: \*\*\* ")
 # The report job does not run when the run itself was cancelled, so a
 # cancelled job is one that its `timeout-minutes` stopped.
 _FAILED = ("failure", "timed_out", "cancelled")
@@ -95,7 +96,9 @@ def github_get(path, token):
 def log_tail(log, lines=TAIL_LINES):
     """The failed step's part of a job log, at most its last `lines` lines,
     without timestamps and colour codes. It ends at the step's exit line, so
-    the `if: failure()` steps that follow do not crowd out the failure."""
+    the `if: failure()` steps that follow do not crowd out the failure, or
+    earlier at the line where `make` reports the failed target: a sample may
+    print the logs of its services after that."""
     # a job log starts with a UTF-8 BOM, which would hide the first timestamp
     rows = [
         _ANSI.sub("", _TIMESTAMP.sub("", row))
@@ -112,6 +115,9 @@ def log_tail(log, lines=TAIL_LINES):
     start = max(
         (i for i, row in enumerate(rows[: end + 1]) if row.startswith(_STEP_START)),
         default=0,
+    )
+    end = next(
+        (i for i in range(start, end + 1) if _MAKE_ERROR.match(rows[i])), end
     )
     tail = rows[max(start, end + 1 - lines) : end + 1]
     # the tail goes into a fenced block of the issue
