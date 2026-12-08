@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wait until the Snowflake-Next emulator answers a SQL statement.
+# Wait until LocalStack for Snowflake answers a SQL statement.
 #
 # Copy this file into a sample as scripts/wait-for-emulator.sh (samples stay
 # self-contained). Usage: scripts/wait-for-emulator.sh [timeout-seconds]

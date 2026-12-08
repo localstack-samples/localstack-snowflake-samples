@@ -1,4 +1,4 @@
-# Snowflake-Next emulator for the Migrate and Swap sample.
+# LocalStack for Snowflake for the Migrate and Swap sample.
 # Host port is ${SNOWFLAKE_PORT:-4566}, bound to 127.0.0.1 only, so it is reachable from this machine alone.
 services:
   snowflake:

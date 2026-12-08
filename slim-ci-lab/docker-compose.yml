@@ -1,4 +1,4 @@
-# Snowflake-Next emulator for Slim CI Lab. dbt and the loader run on the host
+# LocalStack for Snowflake for Slim CI Lab. dbt and the loader run on the host
 # (or the CI runner) and connect through the published port.
 services:
   snowflake:

@@ -6,7 +6,7 @@ import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * The Snowflake-Next emulator as a Testcontainers container.
+ * LocalStack for Snowflake as a Testcontainers container.
  *
  * <p>Readiness is checked from the host: an HTTPS
  * GET of {@code /} on the mapped port must answer below 500 (the TLS certificate is for

@@ -1,4 +1,4 @@
-# Claims Service: Spring Boot on Snowflake JDBC, tested against the Snowflake-Next emulator.
+# Claims Service: Spring Boot on Snowflake JDBC, tested against LocalStack for Snowflake.
 #
 #   make up          generate the dev key, pull the emulator image, start a long-lived emulator
 #   make seed        migrate that emulator and load deterministic sample claims (idempotent)

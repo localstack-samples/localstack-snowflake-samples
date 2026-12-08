@@ -13,7 +13,7 @@ namespace FleetTelemetry.IntegrationTests.Infrastructure;
 /// <summary>
 /// Where the suite runs, chosen by <c>TEST_TARGET</c>:
 /// <list type="bullet">
-///   <item><c>EMULATOR</c> (default): one Snowflake-Next container for the whole run, on a
+///   <item><c>EMULATOR</c> (default): one LocalStack for Snowflake container for the whole run, on a
 ///   random host port, running the <c>init/*.sf.sql</c> scripts as its init hooks, just like
 ///   <c>docker compose</c>;</item>
 ///   <item><c>SNOWFLAKE_CLOUD</c>: the account in the <c>SNOWFLAKE_*</c> variables, provisioned
