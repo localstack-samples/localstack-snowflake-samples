@@ -39,11 +39,7 @@ services:
       - SNOWFLAKE_INIT_ACCOUNT=TEST
     volumes:
       - "./init.sf.sql:/etc/localstack/init/ready.d/init.sf.sql"
-    healthcheck:
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4566 && printf 'GET /_localstack/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q available <&3"]
-      interval: 5s
-      timeout: 5s
-      retries: 24
+    # no healthcheck: the image has a built-in one
     networks:
       - lambda-snowpark
 
