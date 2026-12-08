@@ -31,7 +31,7 @@ import (
 
 // The integration suite runs against one of two targets, chosen by TEST_TARGET:
 //
-//   - EMULATOR (default): a fresh localstack/snowflake-next container started
+//   - EMULATOR (default): a fresh localstack/snowflake container started
 //     with testcontainers-go; init/01_platform.sf.sql provisions it.
 //   - SNOWFLAKE_CLOUD: the account in the SNOWFLAKE_* variables.
 //
@@ -86,7 +86,7 @@ func startEmulator(ctx context.Context) (func(), error) {
 	}
 	image := os.Getenv("SNOWFLAKE_IMAGE")
 	if image == "" {
-		image = "localstack/snowflake-next:latest"
+		image = "localstack/snowflake:latest"
 	}
 	const host = "snowflake.localhost.localstack.cloud" // resolves to 127.0.0.1
 	ctr, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{

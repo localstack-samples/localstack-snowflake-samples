@@ -17,7 +17,7 @@ import org.testcontainers.utility.DockerImageName;
  */
 public final class SnowflakeEmulatorContainer extends GenericContainer<SnowflakeEmulatorContainer> {
 
-    public static final String DEFAULT_IMAGE = "localstack/snowflake-next:latest";
+    public static final String DEFAULT_IMAGE = "localstack/snowflake:latest";
     public static final String HOST = "snowflake.localhost.localstack.cloud";
     private static final int PORT = 4566;
 

@@ -10,7 +10,7 @@ if [[ -z "${LOCALSTACK_AUTH_TOKEN:-}" ]]; then
   exit 1
 fi
 
-echo "==> ./mvnw clean verify  (Testcontainers starts ${SNOWFLAKE_IMAGE:-localstack/snowflake-next:latest})"
+echo "==> ./mvnw clean verify  (Testcontainers starts ${SNOWFLAKE_IMAGE:-localstack/snowflake:latest})"
 start=$SECONDS
 status=0
 ./mvnw -B -q clean verify || status=$?

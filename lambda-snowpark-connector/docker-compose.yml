@@ -1,5 +1,5 @@
 # LocalStack for AWS runs the Lambda function, and the Snowflake emulator
-# (snowflake-next, Snowflake only) serves the queries it runs. Lambda containers
+# (LocalStack for Snowflake, Snowflake only) serves the queries it runs. Lambda containers
 # join the lambda-snowpark network, so the function reaches the Snowflake
 # emulator by its service name.
 services:
@@ -25,7 +25,7 @@ services:
 
   snowflake:
     container_name: lambda-snowpark-snowflake
-    image: localstack/snowflake-next:latest
+    image: ${SNOWFLAKE_IMAGE:-localstack/snowflake:latest}
     ports:
       # 4566 is taken by LocalStack for AWS, so the host reaches Snowflake on 4567
       - "127.0.0.1:4567:4566"

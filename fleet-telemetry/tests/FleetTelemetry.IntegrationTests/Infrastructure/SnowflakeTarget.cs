@@ -58,7 +58,7 @@ public sealed class SnowflakeTarget : IAsyncLifetime
             return;
         }
 
-        _container = new ContainerBuilder(Env("SNOWFLAKE_IMAGE", "localstack/snowflake-next:latest"))
+        _container = new ContainerBuilder(Env("SNOWFLAKE_IMAGE", "localstack/snowflake:latest"))
             .WithPortBinding(EmulatorPort, assignRandomHostPort: true)
             .WithEnvironment("LOCALSTACK_AUTH_TOKEN", RequireEnv("LOCALSTACK_AUTH_TOKEN"))
             .WithResourceMapping(new DirectoryInfo(SqlScripts.Directory), "/etc/localstack/init/ready.d/")

@@ -14,7 +14,7 @@
 -include $(HOME)/.localstack/default.env
 export LOCALSTACK_AUTH_TOKEN
 SNOWFLAKE_PORT ?= 4566
-SNOWFLAKE_IMAGE ?= localstack/snowflake-next:latest
+SNOWFLAKE_IMAGE ?= localstack/snowflake:latest
 export SNOWFLAKE_PORT SNOWFLAKE_IMAGE
 
 COMPOSE := docker compose -p snfs-claims-service
