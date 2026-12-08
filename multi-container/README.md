@@ -155,6 +155,5 @@ rm -rf ./volume
 
 ## References
 
-- [`localstack/snowflake` on Docker Hub](https://hub.docker.com/r/localstack/snowflake): configuration options of LocalStack for Snowflake, including `SF_HOSTNAMES` and `SF_S3_ENDPOINT`
-- [LocalStack for Snowflake Configuration](https://docs.localstack.cloud/snowflake/capabilities/configuration/): configuration of the generally available emulator
+- [LocalStack for Snowflake Configuration](https://docs.localstack.cloud/snowflake/capabilities/configuration/): configuration options, including `SF_HOSTNAMES` and `SF_S3_ENDPOINT`
 - [LocalStack Multi-Service Networking](https://docs.localstack.cloud/references/network-troubleshooting/): network troubleshooting and configuration for multi-container setups
