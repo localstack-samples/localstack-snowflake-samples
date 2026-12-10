@@ -10,7 +10,7 @@ on:
     branches:
       - main
   schedule:
-    # nightly regression run against the newest snowflake-next image
+    # nightly regression run against the emulator's nightly build (localstack/snowflake:dev)
     - cron: '17 3 * * *'
   workflow_dispatch:
 
@@ -54,6 +54,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Use the nightly emulator image on scheduled and manual runs
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        # every sample honors SNOWFLAKE_IMAGE; pull requests and pushes use localstack/snowflake:latest
+        run: echo "SNOWFLAKE_IMAGE=localstack/snowflake:dev" >> "$GITHUB_ENV"
 
       - name: Setup Python
         uses: actions/setup-python@v5

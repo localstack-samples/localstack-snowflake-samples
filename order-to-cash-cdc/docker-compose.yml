@@ -2,7 +2,7 @@ name: snfs-order-to-cash-cdc
 
 services:
   snowflake:
-    image: ${SNOWFLAKE_IMAGE:-localstack/snowflake-next:latest}
+    image: ${SNOWFLAKE_IMAGE:-localstack/snowflake:latest}
     pull_policy: always
     ports:
       - "127.0.0.1:${SNOWFLAKE_PORT:-4566}:4566"

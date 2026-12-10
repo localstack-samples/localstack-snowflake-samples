@@ -1,4 +1,4 @@
-# Connection profiles. dev, prod and pr point at the Snowflake-Next emulator;
+# Connection profiles. dev, prod and pr point at LocalStack for Snowflake;
 # cloud points at a real account. All four use key-pair (SNOWFLAKE_JWT) auth,
 # so there is no password anywhere. Pick one with --target or DBT_TARGET.
 slim_ci_lab:

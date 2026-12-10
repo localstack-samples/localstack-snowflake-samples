@@ -22,7 +22,7 @@ check:
 install: build
 
 start:
-	lstk start --type snowflake --image localstack/snowflake-next:latest --non-interactive --timeout 3m
+	lstk start --type snowflake $(if $(SNOWFLAKE_IMAGE),--image $(SNOWFLAKE_IMAGE) )--non-interactive --timeout 3m
 
 logs:
 	lstk logs --tail 300

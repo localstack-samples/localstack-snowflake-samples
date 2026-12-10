@@ -3,10 +3,11 @@ package com.example.claims;
 import java.time.Duration;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.images.PullPolicy;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * The Snowflake-Next emulator as a Testcontainers container.
+ * LocalStack for Snowflake as a Testcontainers container.
  *
  * <p>Readiness is checked from the host: an HTTPS
  * GET of {@code /} on the mapped port must answer below 500 (the TLS certificate is for
@@ -17,12 +18,14 @@ import org.testcontainers.utility.DockerImageName;
  */
 public final class SnowflakeEmulatorContainer extends GenericContainer<SnowflakeEmulatorContainer> {
 
-    public static final String DEFAULT_IMAGE = "localstack/snowflake-next:latest";
+    public static final String DEFAULT_IMAGE = "localstack/snowflake:latest";
     public static final String HOST = "snowflake.localhost.localstack.cloud";
     private static final int PORT = 4566;
 
     public SnowflakeEmulatorContainer() {
         super(DockerImageName.parse(System.getenv().getOrDefault("SNOWFLAKE_IMAGE", DEFAULT_IMAGE)));
+        // pull every time: a cached :latest can be an older release
+        withImagePullPolicy(PullPolicy.alwaysPull());
         withExposedPorts(PORT);
         withEnv("LOCALSTACK_AUTH_TOKEN", authToken());
         waitingFor(Wait.forHttps("/")

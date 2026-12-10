@@ -1,4 +1,4 @@
-# Slim CI for this dbt project, against the Snowflake-Next emulator.
+# Slim CI for this dbt project, against LocalStack for Snowflake.
 #
 # Copy to .github/workflows/dbt-ci.yml in a repository whose root is this
 # sample (dbt/, scripts/, Makefile, ...). The pull request job needs one

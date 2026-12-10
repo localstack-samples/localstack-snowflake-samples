@@ -1,8 +1,8 @@
-# Snowflake-Next emulator for the PHI Guardrails sample.
+# LocalStack for Snowflake for the PHI Guardrails sample.
 # Host port is ${SNOWFLAKE_PORT:-4566}, bound to 127.0.0.1 so it is reachable from this machine only.
 services:
   snowflake:
-    image: ${SNOWFLAKE_IMAGE:-localstack/snowflake-next:latest}
+    image: ${SNOWFLAKE_IMAGE:-localstack/snowflake:latest}
     pull_policy: always
     ports:
       - "127.0.0.1:${SNOWFLAKE_PORT:-4566}:4566"
