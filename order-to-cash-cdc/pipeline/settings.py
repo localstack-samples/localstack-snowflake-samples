@@ -1,6 +1,6 @@
 """Connection settings for the emulator and for real Snowflake, read in one place.
 
-TEST_TARGET picks the defaults: EMULATOR (the local Snowflake-Next container)
+TEST_TARGET picks the defaults: EMULATOR (the local LocalStack for Snowflake container)
 or SNOWFLAKE_CLOUD (the SNOWFLAKE_* variables). Nothing else in the sample
 branches on the target.
 """

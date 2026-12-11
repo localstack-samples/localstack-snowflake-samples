@@ -1,4 +1,4 @@
-# PHI Guardrails: governance as code against the Snowflake-Next emulator.
+# PHI Guardrails: governance as code against LocalStack for Snowflake.
 # Targets: up, migrate, seed, test, demo, gate, down, test-cloud (see README.md).
 
 -include $(HOME)/.localstack/default.env

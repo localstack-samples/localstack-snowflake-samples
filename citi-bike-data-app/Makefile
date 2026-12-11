@@ -2,10 +2,10 @@
 usage:				## Shows usage for this Makefile
 	@cat Makefile | grep -E '^[a-zA-Z_-]+:.*?## .*$$' | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
 
-start:			## Start the Snowflake emulator (snowflake-next)
+start:			## Start LocalStack for Snowflake
 	LOCALSTACK_DNS_NAME_PATTERNS_TO_RESOLVE_UPSTREAM=demo-citibike-data.s3.amazonaws.com \
 		LOCALSTACK_DEBUG=1 \
-		lstk start --type snowflake --image localstack/snowflake-next:latest --non-interactive --timeout 3m
+		lstk start --type snowflake $(if $(SNOWFLAKE_IMAGE),--image $(SNOWFLAKE_IMAGE) )--non-interactive --timeout 3m
 
 stop:			## Stop LocalStack
 	lstk stop

@@ -1,5 +1,5 @@
 # Fleet Telemetry: an ASP.NET Core service on Snowflake.Data, developed against the
-# Snowflake-Next emulator.
+# LocalStack for Snowflake.
 #
 #   make up          dev key, pull the emulator image, start it, wait until it answers SQL
 #   make seed        generate 3 days of synthetic telemetry and bulk-load it (idempotent)
@@ -13,7 +13,7 @@
 -include $(HOME)/.localstack/default.env
 export LOCALSTACK_AUTH_TOKEN
 SNOWFLAKE_PORT ?= 4566
-SNOWFLAKE_IMAGE ?= localstack/snowflake-next:latest
+SNOWFLAKE_IMAGE ?= localstack/snowflake:latest
 export SNOWFLAKE_PORT SNOWFLAKE_IMAGE
 
 COMPOSE := docker compose -p snfs-fleet-telemetry

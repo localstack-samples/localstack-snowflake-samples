@@ -2,7 +2,7 @@
 
 TEST_TARGET picks the connection:
 
-* EMULATOR (default): the Snowflake-Next emulator on
+* EMULATOR (default): LocalStack for Snowflake on
   snowflake.localhost.localstack.cloud:${SNOWFLAKE_PORT}. Cloud SNOWFLAKE_*
   variables are deliberately ignored, so a stray real-account variable in
   your shell can never send emulator runs to a billable account.
