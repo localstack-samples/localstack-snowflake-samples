@@ -90,13 +90,13 @@ sequenceDiagram
     C->>S: CREATE DATABASE TB_TEMPLATE from init/*.sf.sql, load the seed
     C->>W: start 4 workers
     W->>S: CREATE DATABASE TB_TEST_GWn CLONE TB_TEMPLATE
-    W->>S: apply the template's policy references and grants
+    W->>S: apply the grants
     W->>S: tests (API, raw role sessions, scratch clones)
     W->>S: DROP DATABASE TB_TEST_GWn
     C->>S: DROP DATABASE TB_TEMPLATE
 ```
 
-Each worker database is provisioned from the template's `POLICY_REFERENCES` and grants file, so every test database carries exactly the protection production has. The step is driven by the template, not by a list in code: a policy missing from `init/` is missing from every clone, and the leak test fails.
+`CLONE` copies the template's policies into each worker database and points the cloned tables at those copies; the grants file is then applied, because a clone never copies grants on the database itself. Every test database therefore carries exactly the protection production has, and `tests/test_isolation.py` asserts that each clone's `POLICY_REFERENCES` name the clone's own policies. Nothing is repaired in code: a policy missing from `init/` is missing from every clone, and the leak test fails.
 
 Uploads write only to tenant `INITECH` with order ids unique per test, so tests are order-independent within a worker. Tests that modify policies work on their own scratch clones.
 
