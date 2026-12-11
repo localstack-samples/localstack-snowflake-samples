@@ -1,4 +1,4 @@
-# Migrate and Swap: blue/green schema releases against the Snowflake-Next emulator.
+# Migrate and Swap: blue/green schema releases against LocalStack for Snowflake.
 # Run `make help` for the targets.
 
 -include $(HOME)/.localstack/default.env

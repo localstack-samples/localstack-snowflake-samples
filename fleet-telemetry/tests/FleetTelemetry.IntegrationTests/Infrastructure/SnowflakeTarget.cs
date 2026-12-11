@@ -4,6 +4,7 @@ using System.Text;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Configurations;
 using DotNet.Testcontainers.Containers;
+using DotNet.Testcontainers.Images;
 using FleetTelemetry.Data;
 
 [assembly: AssemblyFixture(typeof(FleetTelemetry.IntegrationTests.Infrastructure.SnowflakeTarget))]
@@ -13,7 +14,7 @@ namespace FleetTelemetry.IntegrationTests.Infrastructure;
 /// <summary>
 /// Where the suite runs, chosen by <c>TEST_TARGET</c>:
 /// <list type="bullet">
-///   <item><c>EMULATOR</c> (default): one Snowflake-Next container for the whole run, on a
+///   <item><c>EMULATOR</c> (default): one LocalStack for Snowflake container for the whole run, on a
 ///   random host port, running the <c>init/*.sf.sql</c> scripts as its init hooks, just like
 ///   <c>docker compose</c>;</item>
 ///   <item><c>SNOWFLAKE_CLOUD</c>: the account in the <c>SNOWFLAKE_*</c> variables, provisioned
@@ -58,7 +59,8 @@ public sealed class SnowflakeTarget : IAsyncLifetime
             return;
         }
 
-        _container = new ContainerBuilder(Env("SNOWFLAKE_IMAGE", "localstack/snowflake-next:latest"))
+        _container = new ContainerBuilder(Env("SNOWFLAKE_IMAGE", "localstack/snowflake:latest"))
+            .WithImagePullPolicy(PullPolicy.Always) // a cached :latest can be an older release
             .WithPortBinding(EmulatorPort, assignRandomHostPort: true)
             .WithEnvironment("LOCALSTACK_AUTH_TOKEN", RequireEnv("LOCALSTACK_AUTH_TOKEN"))
             .WithResourceMapping(new DirectoryInfo(SqlScripts.Directory), "/etc/localstack/init/ready.d/")

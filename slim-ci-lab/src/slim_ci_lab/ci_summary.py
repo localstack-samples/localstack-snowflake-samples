@@ -28,7 +28,7 @@ def summarize(run_results: Path, manifest: Path, seconds: int) -> list[str]:
     pr_schema = next((nodes["nodes"][uid]["schema"] for uid in built if uid.startswith("model.")), "-")
 
     if settings.is_emulator():
-        credits = "Snowflake credits used: 0 (Snowflake-Next emulator)"
+        credits = "Snowflake credits used: 0 (LocalStack for Snowflake)"
     else:
         credits = "Snowflake credits used: billable, see SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY"
     return [

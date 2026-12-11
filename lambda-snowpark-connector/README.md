@@ -8,7 +8,7 @@ This example demonstrates how to connect Snowpark to AWS Lambda locally using Lo
 - Fetch the results and execute a query to get the current timestamp.
 
 ## Prerequisites
-- A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing) with access to the Snowflake Next preview. Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
+- A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing). Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
 - [Docker](https://docs.docker.com/get-docker/) with Docker Compose
 - Python 3.12 and `pip`
 - [`awslocal`](https://docs.localstack.cloud/user-guide/integrations/aws-cli/) and `jq`
@@ -19,7 +19,7 @@ This example demonstrates how to connect Snowpark to AWS Lambda locally using Lo
 The sample runs two containers from [`docker-compose.yml`](docker-compose.yml):
 
 - `localstack`: LocalStack for AWS (`localstack/localstack-pro`) on port 4566. It runs the Lambda function.
-- `snowflake`: the Snowflake emulator ([`localstack/snowflake-next`](https://hub.docker.com/r/localstack/snowflake-next)) on host port 4567. It is Snowflake only, so it runs next to LocalStack for AWS. At startup it runs [`init.sf.sql`](init.sf.sql), which creates the `test` database and the `test_schema` schema the function connects to.
+- `snowflake`: LocalStack for Snowflake ([`localstack/snowflake`](https://hub.docker.com/r/localstack/snowflake)) on host port 4567. It is Snowflake only, so it runs next to LocalStack for AWS. At startup it runs [`init.sf.sql`](init.sf.sql), which creates the `test` database and the `test_schema` schema the function connects to.
 
 Both containers share the `lambda-snowpark` network, and `LAMBDA_DOCKER_NETWORK` puts the Lambda container on it too. The function reads `SNOWFLAKE_HOST`, `SNOWFLAKE_PORT` and `SNOWFLAKE_PROTOCOL` from its environment, which `make create-function` sets to `snowflake`, `4566` and `http`: the service name, over plain HTTP, since the emulator's TLS certificate is for `snowflake.localhost.localstack.cloud`. `SF_HOSTNAMES` tells the emulator to answer to that service name. Without these variables the function uses the usual `snowflake.localhost.localstack.cloud` over HTTPS.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wait until the Snowflake-Next emulator answers a SQL statement.
+# Wait until LocalStack for Snowflake answers a SQL statement.
 #
 # Usage: scripts/wait-for-emulator.sh [timeout-seconds]
 # Reads SNOWFLAKE_PORT (default 4566). Readiness is checked from the host.

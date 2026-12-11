@@ -1,4 +1,4 @@
-# Slim CI Lab: dbt Slim CI against the Snowflake-Next emulator.
+# Slim CI Lab: dbt Slim CI against LocalStack for Snowflake.
 # Run `make help` for the targets.
 
 -include $(HOME)/.localstack/default.env

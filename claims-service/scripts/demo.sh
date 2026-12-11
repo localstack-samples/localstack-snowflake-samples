@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The demo moment: from a clean build, `./mvnw verify` runs the whole integration
-# suite against a fresh Snowflake-Next emulator. No Snowflake account, no key pair to
+# suite against a fresh LocalStack for Snowflake container. No Snowflake account, no key pair to
 # request, no MFA prompt: only Docker, JDK 21 and a LocalStack token.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -10,7 +10,7 @@ if [[ -z "${LOCALSTACK_AUTH_TOKEN:-}" ]]; then
   exit 1
 fi
 
-echo "==> ./mvnw clean verify  (Testcontainers starts ${SNOWFLAKE_IMAGE:-localstack/snowflake-next:latest})"
+echo "==> ./mvnw clean verify  (Testcontainers starts ${SNOWFLAKE_IMAGE:-localstack/snowflake:latest})"
 start=$SECONDS
 status=0
 ./mvnw -B -q clean verify || status=$?
