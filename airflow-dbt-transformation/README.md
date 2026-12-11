@@ -1,6 +1,6 @@
 # LocalStack Demo: Data Engineering with Apache Airflow, Snowflake, Snowpark, dbt & Cosmos
 
-This project illustrates how to use LocalStack for AWS (MWAA and S3) together with the LocalStack Snowflake emulator ([`localstack/snowflake-next`](https://hub.docker.com/r/localstack/snowflake-next)) to run a data transformation pipeline entirely on your local machine.
+This project illustrates how to use LocalStack for AWS (MWAA and S3) together with LocalStack for Snowflake ([`localstack/snowflake`](https://hub.docker.com/r/localstack/snowflake)) to run a data transformation pipeline entirely on your local machine.
 
 The code is based on the Snowflake Guide for [Data Engineering with Apache Airflow, Snowflake, Snowpark, dbt & Cosmos](https://quickstarts.snowflake.com/guide/data_engineering_with_apache_airflow).
 
@@ -42,6 +42,8 @@ Run the following command to initialize the Airflow environment in LocalStack (t
 ```
 make init
 ```
+
+The environment runs Airflow 3.0.6 (`AIRFLOW_VERSION` in the `Makefile`), and `requirements.txt` pins `apache-airflow` and the other packages to versions that match it. Keep the two in sync: without the pins, `pip` upgrades Airflow itself while installing dbt, and the Airflow services then fail to start with `Database migration required`. To use another Airflow version, change `AIRFLOW_VERSION` and take the pins from the [constraints file](https://airflow.apache.org/docs/apache-airflow/stable/installation/installing-from-pypi.html#constraints-files) of that version.
 
 After deploying the Airflow environment, you should be able to request its details, and extract the webserver URL:
 ```

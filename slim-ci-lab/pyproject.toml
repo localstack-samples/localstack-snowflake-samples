@@ -1,7 +1,7 @@
 [project]
 name = "slim-ci-lab"
 version = "0.1.0"
-description = "dbt Slim CI against the Snowflake-Next emulator: per-PR schemas, state:modified+ with defer, zero credits."
+description = "dbt Slim CI against LocalStack for Snowflake: per-PR schemas, state:modified+ with defer, zero credits."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"

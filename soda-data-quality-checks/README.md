@@ -7,7 +7,7 @@ The code is based on the Snowflake Quickstart Guide on [Data Quality Testing wit
 ## Prerequisites
 - A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing). Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
 - [`lstk`](https://docs.localstack.cloud/snowflake/developer-tools/lstk/) with [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/) environment variable set
-- [LocalStack Snowflake Next emulator](https://hub.docker.com/r/localstack/snowflake-next) (`localstack/snowflake-next`), which needs an auth token with the Snowflake preview entitlement
+- [LocalStack for Snowflake](https://hub.docker.com/r/localstack/snowflake) (`localstack/snowflake`), which needs a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/)
 - [`snow` CLI](https://snowflake.localstack.cloud/user-guide/integrations/snow-cli/) with `localstack` connection profile pointing to LocalStack Snowflake
 
 To install the `snow` CLI with a local connection profile, follow the instructions [here](https://snowflake.localstack.cloud/user-guide/integrations/snow-cli/#create-a-connection-profile).
@@ -32,18 +32,18 @@ make install
 
 ## Start LocalStack
 
-To start the Snowflake Next emulator, use:
+To start LocalStack for Snowflake, use:
 
 ```bash
 export LOCALSTACK_AUTH_TOKEN=<your-auth-token>
 make start
 ```
 
-This runs `lstk start --type snowflake --image localstack/snowflake-next:latest` (`lstk` 1.3.0 or later). Without `lstk`, start the image with Docker:
+This runs `lstk start --type snowflake` (`lstk` 2.0.0 or later). Without `lstk`, start the image with Docker:
 
 ```bash
 docker run --rm -it -p 127.0.0.1:4566:4566 -p 127.0.0.1:443:443 \
-    -e LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:?} localstack/snowflake-next
+    -e LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:?} localstack/snowflake
 ```
 
 ## Initialize the data tables

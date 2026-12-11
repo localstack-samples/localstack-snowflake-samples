@@ -18,7 +18,7 @@
     <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>Claims Service (parent)</name>
-    <description>Spring Boot insurance-claims service on Snowflake, tested against the Snowflake-Next emulator</description>
+    <description>Spring Boot insurance-claims service on Snowflake, tested against LocalStack for Snowflake</description>
 
     <modules>
         <module>claims-api</module>

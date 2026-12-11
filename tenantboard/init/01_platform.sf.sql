@@ -29,6 +29,10 @@ GRANT ROLE PLATFORM_ADMIN TO ROLE SYSADMIN;
 CREATE USER IF NOT EXISTS TENANTBOARD_SVC
   DEFAULT_WAREHOUSE = TB_WH
   COMMENT = 'Tenantboard API service user (key-pair auth)';
+-- Snowflake activates all of a user's granted roles as secondary roles by
+-- default. This user holds every tenant's roles, so each session must run
+-- with its primary role only, or IS_ROLE_IN_SESSION is true for every tenant.
+ALTER USER TENANTBOARD_SVC SET DEFAULT_SECONDARY_ROLES = ();
 GRANT ROLE PLATFORM_ADMIN TO USER TENANTBOARD_SVC;
 GRANT USAGE ON WAREHOUSE TB_WH TO ROLE TENANT_READER;
 GRANT USAGE ON WAREHOUSE TB_WH TO ROLE PLATFORM_ADMIN;

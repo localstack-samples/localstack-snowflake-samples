@@ -4,7 +4,7 @@
 -include $(HOME)/.localstack/default.env
 export LOCALSTACK_AUTH_TOKEN
 SNOWFLAKE_PORT ?= 4566
-SNOWFLAKE_IMAGE ?= localstack/snowflake-next:latest
+SNOWFLAKE_IMAGE ?= localstack/snowflake:latest
 SNOWFLAKE_PRIVATE_KEY_PATH ?= $(CURDIR)/.secrets/rsa_key.p8
 HTTP_ADDR ?= 127.0.0.1:8080
 export SNOWFLAKE_PORT SNOWFLAKE_IMAGE SNOWFLAKE_PRIVATE_KEY_PATH HTTP_ADDR

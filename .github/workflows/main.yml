@@ -10,7 +10,7 @@ on:
     branches:
       - main
   schedule:
-    # nightly regression run against the newest snowflake-next image
+    # nightly regression run against the emulator's nightly build (localstack/snowflake:dev)
     - cron: '17 3 * * *'
   workflow_dispatch:
 
@@ -54,6 +54,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Use the nightly emulator image on scheduled and manual runs
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        # every sample honors SNOWFLAKE_IMAGE; pull requests and pushes use localstack/snowflake:latest
+        run: echo "SNOWFLAKE_IMAGE=localstack/snowflake:dev" >> "$GITHUB_ENV"
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -129,3 +134,44 @@ jobs:
           # docker compose refuses to read a compose file that requires the token
           LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
         run: make logs || true
+
+  report-script:
+    name: Failure report script
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Test the failure report script
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+
+  report-failure:
+    name: Report failure
+    needs: sample
+    # Only the nightly run alerts. A sample job stopped by its timeout ends as
+    # `cancelled` without cancelling the run, so failure() would miss it;
+    # !cancelled() still skips a run that someone cancelled.
+    if: >-
+      github.event_name == 'schedule' && !cancelled() &&
+      (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # to read the failed jobs and their logs
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Post to Slack and file a Linear issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_NIGHTLY_FAILURE_WEBHOOK }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          # a new issue goes to this team's Triage
+          LINEAR_TEAM_KEY: LAV
+          # optional repository variable: the Linear member who owns new issues
+          LINEAR_ASSIGNEE_EMAIL: ${{ vars.NIGHTLY_FAILURE_ASSIGNEE_EMAIL }}
+        run: python3 .github/scripts/report_nightly_failure.py

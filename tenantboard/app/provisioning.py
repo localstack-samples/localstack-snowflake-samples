@@ -193,7 +193,15 @@ def clone_database(conn: SnowflakeConnection, source: str, target: str) -> None:
             fqtn = f"{target}.{SCHEMA}.{table}"
             if ref.kind == "ROW_ACCESS_POLICY":
                 cols = ", ".join(_identifier(c) for c in ref.arg_columns)
-                statements.append(f"ALTER TABLE {fqtn} ADD ROW ACCESS POLICY {policy} ON ({cols})")
+                add = f"ADD ROW ACCESS POLICY {policy} ON ({cols})"
+                # A table carries at most one row access policy. If the clone still
+                # references the source's, swap it in one statement so the table is
+                # never unprotected.
+                stale = next((h for h in have if h.kind == ref.kind), None)
+                if stale:
+                    old = ".".join(_identifier(part) for part in (stale.database, stale.schema, stale.name))
+                    add = f"DROP ROW ACCESS POLICY {old}, {add}"
+                statements.append(f"ALTER TABLE {fqtn} {add}")
             elif ref.kind == "MASKING_POLICY" and ref.column:
                 column = _identifier(ref.column)
                 if any(h.kind == ref.kind and h.column == ref.column for h in have):

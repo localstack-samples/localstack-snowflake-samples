@@ -1,27 +1,24 @@
 services:
   localstack-snowflake:
     container_name: "localstack-snowflake"
-    image: localstack/snowflake-next:latest
+    image: ${SNOWFLAKE_IMAGE:-localstack/snowflake:latest}
+    pull_policy: always
     networks:
       - localstack
     ports:
-      - "127.0.0.1:4567:4567"
+      # 4566 on the host belongs to the AWS container, so publish Snowflake on
+      # host port 4567. Inside the Docker network it keeps its default port 4566
+      - "127.0.0.1:4567:4566"
     environment:
       - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:?}
       - SF_LOG=${SF_LOG:-info}
-      - GATEWAY_LISTEN=0.0.0.0:4567
       # hostnames routed to the Snowflake emulator. The list replaces the
       # built-in one: the default name for host clients (first entry, also the
       # advertised API host), and the container name for the AWS container
       - SF_HOSTNAMES=snowflake.localhost.localstack.cloud,localstack-snowflake
       # S3 endpoint of the AWS container, for external stages on s3:// URLs
       - SF_S3_ENDPOINT=http://localstack-aws:4566
-    healthcheck:
-      # the image has bash but no curl or python
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4567 && printf 'GET /_localstack/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q available <&3"]
-      interval: 5s
-      timeout: 5s
-      retries: 24
+    # no healthcheck: the image has a built-in one
     volumes:
       - "./volume/snowflake:/var/lib/localstack"
 

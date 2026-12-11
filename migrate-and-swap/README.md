@@ -11,7 +11,7 @@ flowchart LR
     tool["release.py<br/>release | rollback | status"]
     sc["schemachange 4.4"]
     seed["scripts/seed.py<br/>bootstrap V1.0.0 + data"]
-    subgraph emu["Snowflake-Next emulator"]
+    subgraph emu["LocalStack for Snowflake"]
         direction TB
         live["RETAIL.INVENTORY (live)<br/>tables, views, CHANGE_HISTORY"]
         green["RETAIL.INVENTORY_GREEN<br/>candidate, then previous version"]

@@ -344,7 +344,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--topic", default="orders.cdc")
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--bootstrap", default=f"localhost:{os.getenv('KAFKA_PORT', '19092')}")
+    parser.add_argument("--bootstrap", default=f"127.0.0.1:{os.getenv('KAFKA_PORT', '19092')}")
     args = parser.parse_args()
     scenario = initial_scenario(args.seed)
     count = publish(scenario.events, args.topic, args.bootstrap)
