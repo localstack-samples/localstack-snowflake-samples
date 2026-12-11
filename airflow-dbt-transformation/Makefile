@@ -1,5 +1,5 @@
 AIRFLOW_CONTAINER = localstack-mwaa-000000000000-us-east-1-my-mwaa-env
-# the versions in requirements.txt are pinned to match this Airflow version
+# the constraints file in requirements.txt is the one of this Airflow version
 AIRFLOW_VERSION = 3.0.6
 
 usage:		## Shows usage for this Makefile

@@ -38,12 +38,18 @@ From your machine, connect to `snowflake.localhost.localstack.cloud` on port 456
 
 The sample application provides Makefile targets to simplify the setup process.
 
-Run the following command to initialize the Airflow environment in LocalStack (this may take a couple of seconds). It uploads `requirements.txt` first, so the environment installs `astronomer-cosmos`, `dbt-snowflake` and the Snowflake provider:
+Run the following command to initialize the Airflow environment in LocalStack (this may take a couple of seconds). It uploads `requirements.txt` first, so the environment installs `astronomer-cosmos` and the Snowflake provider:
 ```
 make init
 ```
 
-The environment runs Airflow 3.0.6 (`AIRFLOW_VERSION` in the `Makefile`), and `requirements.txt` pins `apache-airflow` and the other packages to versions that match it. Keep the two in sync: without the pins, `pip` upgrades Airflow itself while installing dbt, and the Airflow services then fail to start with `Database migration required`. To use another Airflow version, change `AIRFLOW_VERSION` and take the pins from the [constraints file](https://airflow.apache.org/docs/apache-airflow/stable/installation/installing-from-pypi.html#constraints-files) of that version.
+Airflow and dbt do not share a Python environment, because their dependencies conflict (dbt needs newer `protobuf` and Snowflake connector versions than Airflow 3.0.6 allows):
+
+- `requirements.txt` lists only what Airflow imports to load the DAG. Its first line applies the [constraints file](https://airflow.apache.org/docs/apache-airflow/stable/installation/installing-from-pypi.html#constraints-files) of the environment's Airflow version, so `pip` cannot upgrade Airflow or the packages its image ships. The only pinned package is `astronomer-cosmos`, which the constraints file does not cover.
+- dbt runs in its own virtual environment. The DAG uses the Cosmos [virtualenv execution mode](https://astronomer.github.io/astronomer-cosmos/getting_started/execution-modes.html#virtualenv): the first dbt task creates `/opt/airflow/dbt_venv` and installs the newest `dbt-snowflake` 1.x into it, and the following tasks reuse it. To use a specific dbt version, set it in `dbt_requirements` in `airflow_dag.py`.
+- Airflow's own environment has no dbt, so Cosmos cannot run `dbt ls` to render the DAG. The DAG sets `LoadMode.CUSTOM`, which reads the models and their `ref()` calls with the Cosmos parser.
+
+The environment runs Airflow 3.0.6 (`AIRFLOW_VERSION` in the `Makefile`) on Python 3.12. To use another Airflow version, change `AIRFLOW_VERSION` and the two versions in the constraints URL in `requirements.txt`.
 
 After deploying the Airflow environment, you should be able to request its details, and extract the webserver URL:
 ```

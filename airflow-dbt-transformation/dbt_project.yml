@@ -3,16 +3,16 @@ models:
   test_dbt:
     # Applies to all files under models/example/
     transform:
-      schema: transform
-      materialized: view
+      +schema: transform
+      +materialized: view
     analysis:
-      schema: analysis
-      materialized: view
+      +schema: analysis
+      +materialized: view
 
 seeds:
   bookings_1:
-    enabled: true
+    +enabled: true
   bookings_2:
-    enabled: true
+    +enabled: true
   customers:
-    enabled: true
+    +enabled: true
