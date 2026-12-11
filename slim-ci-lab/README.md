@@ -1,6 +1,6 @@
 # Slim CI Lab
 
-A dbt project with a complete Slim CI pull request pipeline (`state:modified+`, `--defer`, one schema per PR) that runs against the LocalStack Snowflake-Next emulator: no Snowflake credentials, 0 credits, and feedback in well under two minutes. It is for analytics engineers running dbt Core and GitHub Actions who want every pull request tested on a warehouse, including the "passes once, breaks on the second run" incremental `MERGE` bug.
+A dbt project with a complete Slim CI pull request pipeline (`state:modified+`, `--defer`, one schema per PR) that runs against LocalStack for Snowflake: no Snowflake credentials, 0 credits, and feedback in well under two minutes. It is for analytics engineers running dbt Core and GitHub Actions who want every pull request tested on a warehouse, including the "passes once, breaks on the second run" incremental `MERGE` bug.
 
 ## Architecture
 
@@ -16,7 +16,7 @@ flowchart LR
     stgz --> int
     int --> fct["fct_daily_zone_revenue<br/>(table)"]
     stgz -- "dbt snapshot" --> dim["dim_zone<br/>(SCD2 snapshot)"]
-    subgraph emu["Snowflake-Next emulator (docker compose)"]
+    subgraph emu["LocalStack for Snowflake (docker compose)"]
         stage
         raw
         zones
@@ -28,7 +28,7 @@ flowchart LR
     end
 ```
 
-The warehouse runs in one `localstack/snowflake-next` container. The loader and dbt run on the host or the CI runner and connect over HTTPS on `snowflake.localhost.localstack.cloud:4566` with key-pair (`SNOWFLAKE_JWT`) auth. Production state lives in the `STAGING`, `INTERMEDIATE`, `MARTS`, `SNAPSHOTS` and `REFERENCE` schemas, and each pull request builds into its own `PR_<number>` schema. Design notes are in [docs/architecture.md](docs/architecture.md).
+The warehouse runs in one `localstack/snowflake` container. The loader and dbt run on the host or the CI runner and connect over HTTPS on `snowflake.localhost.localstack.cloud:4566` with key-pair (`SNOWFLAKE_JWT`) auth. Production state lives in the `STAGING`, `INTERMEDIATE`, `MARTS`, `SNAPSHOTS` and `REFERENCE` schemas, and each pull request builds into its own `PR_<number>` schema. Design notes are in [docs/architecture.md](docs/architecture.md).
 
 ## How it works
 
@@ -43,7 +43,7 @@ sequenceDiagram
     autonumber
     actor Dev as Analytics engineer
     participant GH as GitHub Actions runner
-    participant SF as Snowflake-Next emulator
+    participant SF as LocalStack for Snowflake
     Dev->>GH: push to pull request #101
     GH->>SF: make up, wait for SELECT 1
     GH->>SF: PUT trips extract, COPY INTO RAW.TRIPS
@@ -90,7 +90,7 @@ Nodes run:          1 model, 4 test, 1 unit_test
 Results:            5 pass, 1 success
 Deferred to prod:   19 of 25 nodes not rebuilt
 Wall-clock:         0m 35s
-Snowflake credits used: 0 (Snowflake-Next emulator)
+Snowflake credits used: 0 (LocalStack for Snowflake)
 ```
 
 Run the bad PR through the whole pipeline with `CI_PR_PATCH=demos/bad-unique-key.patch make ci-local`: it fails with `100090` on the first CI run. To use another host port, set `SNOWFLAKE_PORT` (for example `SNOWFLAKE_PORT=14566 make up test down`).

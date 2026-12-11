@@ -1,6 +1,6 @@
 # AWS Glue - Snowflake Integration with LocalStack
 
-This project runs an AWS Glue ETL job that reads from and writes to Snowflake, fully on your machine. AWS Glue, S3 and IAM run in LocalStack AWS, and Snowflake runs in the [Snowflake emulator](https://hub.docker.com/r/localstack/snowflake-next) (`localstack/snowflake-next`). The two emulators run as separate containers on one Docker network.
+This project runs an AWS Glue ETL job that reads from and writes to Snowflake, fully on your machine. AWS Glue, S3 and IAM run in LocalStack AWS, and Snowflake runs in [LocalStack for Snowflake](https://hub.docker.com/r/localstack/snowflake) (`localstack/snowflake`). The two emulators run as separate containers on one Docker network.
 
 The Glue job:
 
@@ -23,7 +23,7 @@ glue-snowflake-integration/
 
 ## Prerequisites
 
-- A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing) with access to the Snowflake emulator preview. Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
+- A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing). Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
 - Docker with Docker Compose
 - Terraform, [`tflocal`](https://github.com/localstack/terraform-local) and [`awslocal`](https://github.com/localstack/awscli-local)
 - [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/installation/installation) (`snow`) and `jq`, for `make test`

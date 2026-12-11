@@ -13,8 +13,8 @@ install: venv   ## Install dependencies
 	$(VENV_RUN); which soda || pip install soda-core-snowflake
 	$(VENV_RUN); which snow || pip install snowflake-cli
 
-start:     ## Start the LocalStack Snowflake Next emulator
-	lstk start --type snowflake --image localstack/snowflake-next:latest --non-interactive --timeout 3m
+start:     ## Start LocalStack for Snowflake
+	lstk start --type snowflake $(if $(SNOWFLAKE_IMAGE),--image $(SNOWFLAKE_IMAGE) )--non-interactive --timeout 3m
 
 logs:      ## Show the LocalStack logs
 	lstk logs --tail 300

@@ -1,4 +1,4 @@
-# Defaults target the Snowflake-Next emulator. For a real account activate the
+# Defaults target LocalStack for Snowflake. For a real account activate the
 # "cloud" profile (application-cloud.yml), which reads the SNOWFLAKE_* variables.
 spring:
   application:

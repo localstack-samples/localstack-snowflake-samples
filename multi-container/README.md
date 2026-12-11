@@ -4,7 +4,7 @@ This sample demonstrates how to run LocalStack for Snowflake and LocalStack for 
 
 ## Prerequisites
 
-- A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing) with access to the Snowflake Next preview. Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
+- A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing). Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
 - [Docker](https://docs.docker.com/get-docker/) with Docker Compose
 - [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/installation/installation) (`snow`) and `jq`, to run `make test`
 
@@ -12,16 +12,21 @@ This sample demonstrates how to run LocalStack for Snowflake and LocalStack for 
 
 `docker-compose.yml` runs two containers on a Docker bridge network named `localstack`:
 
-- `localstack-snowflake`: the Snowflake emulator ([`localstack/snowflake-next`](https://hub.docker.com/r/localstack/snowflake-next)), on port 4567
+- `localstack-snowflake`: LocalStack for Snowflake ([`localstack/snowflake`](https://hub.docker.com/r/localstack/snowflake)), published on host port 4567
 - `localstack-aws`: the AWS emulator (`localstack/localstack`), on port 4566
 
 Both ports are published on `127.0.0.1` only.
 
 ## Important Configuration
 
-### GATEWAY_LISTEN
+### Ports
 
-The Snowflake emulator listens on 4566 and 443 by default. `GATEWAY_LISTEN=0.0.0.0:4567` moves it to 4567, so it does not clash with the AWS container. Every port serves both HTTPS and plain HTTP.
+Both emulators listen on port 4566 inside their containers. Port 4566 on your machine belongs to the AWS container, so the Snowflake container is published on host port 4567 (`"127.0.0.1:4567:4566"`):
+
+- Clients on your machine connect to Snowflake on port 4567 and to AWS on port 4566.
+- Inside the Docker network, Snowflake stays on its default port: the AWS container reaches it at `localstack-snowflake:4566`.
+
+Only the published host port changes, so the built-in health check and every other setting keep their defaults.
 
 ### SF_HOSTNAMES
 
@@ -38,7 +43,7 @@ The list replaces the built-in one. A request whose `Host` matches no entry gets
 
 ### Health check
 
-The image has `bash` but no `curl` or `python3`, so the health check reads `/_localstack/health` over `bash`'s `/dev/tcp`.
+The Snowflake image has a built-in health check, so `docker compose up --wait` (`make start`) waits until the emulator is ready with no `healthcheck:` block. The image has no `curl`, so don't add a health check that runs it.
 
 ## Getting Started
 
@@ -65,7 +70,7 @@ To check that the AWS container reaches the Snowflake emulator by container name
 docker exec localstack-aws python3 -c "
 import json, urllib.request
 body = json.dumps({'data': {'LOGIN_NAME': 'test', 'PASSWORD': 'test', 'ACCOUNT_NAME': 'test'}}).encode()
-req = urllib.request.Request('http://localstack-snowflake:4567/session/v1/login-request', data=body,
+req = urllib.request.Request('http://localstack-snowflake:4566/session/v1/login-request', data=body,
                              headers={'Content-Type': 'application/json'})
 print(json.load(urllib.request.urlopen(req))['success'])
 "
@@ -109,6 +114,18 @@ environment:
 
 `SF_S3_ENDPOINT` is the S3 endpoint the Snowflake emulator calls to read external `s3://` stages (`COPY INTO`, `LIST`, Snowpipe auto-ingest). It is never advertised to clients.
 
+The stage reads the bucket through a storage integration, as in Snowflake, with no AWS credentials anywhere:
+
+```sql
+CREATE STORAGE INTEGRATION multi_container_s3
+  TYPE = EXTERNAL_STAGE STORAGE_PROVIDER = 'S3' ENABLED = TRUE
+  STORAGE_AWS_ROLE_ARN = 'arn:aws:iam::000000000000:role/multi-container'
+  STORAGE_ALLOWED_LOCATIONS = ('s3://<bucket>/');
+CREATE STAGE people_stage URL = 's3://<bucket>' STORAGE_INTEGRATION = multi_container_s3;
+```
+
+The emulator records the role ARN but doesn't assume it, and LocalStack for AWS accepts any request, so no credentials are needed. The emulator doesn't check AWS permissions either: a stage that loads here can still fail in Snowflake if the role can't read the bucket.
+
 Internal stages (`PUT`/`GET`) are served by the Snowflake emulator itself, on the port the client connected on, so they need no setting here.
 
 ## Example Workflow
@@ -138,6 +155,5 @@ rm -rf ./volume
 
 ## References
 
-- [`localstack/snowflake-next` on Docker Hub](https://hub.docker.com/r/localstack/snowflake-next): configuration options of the Snowflake Next emulator, including `SF_HOSTNAMES`, `SF_S3_ENDPOINT` and `GATEWAY_LISTEN`
-- [LocalStack for Snowflake Configuration](https://docs.localstack.cloud/snowflake/capabilities/configuration/): configuration of the generally available emulator
+- [LocalStack for Snowflake Configuration](https://docs.localstack.cloud/snowflake/capabilities/configuration/): configuration options, including `SF_HOSTNAMES` and `SF_S3_ENDPOINT`
 - [LocalStack Multi-Service Networking](https://docs.localstack.cloud/references/network-troubleshooting/): network troubleshooting and configuration for multi-container setups

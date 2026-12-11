@@ -15,9 +15,9 @@ only the connection settings differ.
 
 ## Prerequisites
 
-- A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing) with access to the `localstack/snowflake-next` preview. Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
+- A valid [LocalStack for Snowflake license](https://www.localstack.cloud/pricing). Your license provides a [`LOCALSTACK_AUTH_TOKEN`](https://docs.localstack.cloud/getting-started/auth-token/).
 - [Docker](https://docs.docker.com/get-docker/)
-- [`lstk`](https://docs.localstack.cloud/snowflake/developer-tools/lstk/) 1.3.0 or later
+- [`lstk`](https://docs.localstack.cloud/snowflake/developer-tools/lstk/) 2.0.0 or later
 - [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/installation/installation) (`snow`) with a `local` connection, see the [repository README](../README.md#configuration)
 
 ## Start LocalStack
@@ -27,8 +27,8 @@ export LOCALSTACK_AUTH_TOKEN=<your-auth-token>
 make start
 ```
 
-This runs `lstk start --type snowflake --image localstack/snowflake-next:latest`,
-which starts the [Snowflake Next emulator](https://hub.docker.com/r/localstack/snowflake-next)
+This runs `lstk start --type snowflake`,
+which starts [LocalStack for Snowflake](https://hub.docker.com/r/localstack/snowflake)
 on port 4566 and waits until it is ready.
 
 ## Getting Started

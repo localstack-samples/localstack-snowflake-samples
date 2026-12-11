@@ -9,7 +9,7 @@ set -euo pipefail
 response=$(docker exec localstack-aws python3 -c "
 import json, urllib.request
 body = json.dumps({'data': {'LOGIN_NAME': 'test', 'PASSWORD': 'test', 'ACCOUNT_NAME': 'test'}}).encode()
-req = urllib.request.Request('http://localstack-snowflake:4567/session/v1/login-request', data=body,
+req = urllib.request.Request('http://localstack-snowflake:4566/session/v1/login-request', data=body,
                              headers={'Content-Type': 'application/json'})
 print(json.dumps({'success': json.load(urllib.request.urlopen(req))['success']}))
 ")
@@ -33,7 +33,10 @@ snow sql -c multi-container -q "CREATE DATABASE IF NOT EXISTS multi_container" >
 sql() { snow sql -c multi-container --database multi_container --schema public --format json -q "$1"; }
 
 sql "CREATE OR REPLACE TABLE people (id INT, name STRING)"
-sql "CREATE OR REPLACE STAGE people_stage URL='s3://$BUCKET' CREDENTIALS=(AWS_KEY_ID='test' AWS_SECRET_KEY='test')"
+# a storage integration, as in Snowflake: no AWS credentials anywhere. The role
+# ARN is recorded but not assumed
+sql "CREATE OR REPLACE STORAGE INTEGRATION multi_container_s3 TYPE = EXTERNAL_STAGE STORAGE_PROVIDER = 'S3' ENABLED = TRUE STORAGE_AWS_ROLE_ARN = 'arn:aws:iam::000000000000:role/multi-container' STORAGE_ALLOWED_LOCATIONS = ('s3://$BUCKET/')"
+sql "CREATE OR REPLACE STAGE people_stage URL='s3://$BUCKET' STORAGE_INTEGRATION = multi_container_s3"
 sql "COPY INTO people FROM @people_stage FILE_FORMAT=(TYPE=CSV SKIP_HEADER=1)"
 names=$(sql "SELECT name FROM people ORDER BY id" | jq -r '.. | objects | .NAME? // empty' | paste -sd, -)
 echo "Loaded names: $names"

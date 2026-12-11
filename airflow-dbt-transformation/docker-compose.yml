@@ -27,7 +27,8 @@ services:
 
   snowflake:
     container_name: localstack-snowflake
-    image: localstack/snowflake-next:latest
+    image: ${SNOWFLAKE_IMAGE:-localstack/snowflake:latest}
+    pull_policy: always
     ports:
       - "127.0.0.1:4567:4566"
     environment:
@@ -37,12 +38,7 @@ services:
       # replaces the built-in list: the default name for clients on your machine,
       # and the service name for the Airflow container
       - SF_HOSTNAMES=snowflake.localhost.localstack.cloud,snowflake,localhost
-    healthcheck:
-      # the image has no curl, so send the health request with bash
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4566 && printf 'GET /_localstack/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q available <&3"]
-      interval: 5s
-      timeout: 5s
-      retries: 36
+    # no healthcheck: the image has a built-in one
     volumes:
       - "./init.sf.sql:/etc/localstack/init/ready.d/init.sf.sql"
     networks:

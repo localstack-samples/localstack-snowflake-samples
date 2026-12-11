@@ -96,7 +96,7 @@ The seed covers the three months before the current one; use the last of them in
 `make test` runs both suites:
 
 - **Unit tests** (`go test ./...`): tier pricing and rounding against hand-computed amounts, request validation, handler error responses, configuration and the data generator. No database.
-- **Integration tests** (`go test -tags integration ./internal/metering/`): `TestMain` starts `localstack/snowflake-next` with testcontainers-go (`GenericContainer`, `LOCALSTACK_AUTH_TOKEN` passed through, readiness checked from the host over HTTPS on the mapped port) and provisions it with `init/01_platform.sf.sql`. Each test creates its own database from `init/02` and `init/03`, seeds a generated dataset through the API, runs in parallel with the others and drops its database at the end.
+- **Integration tests** (`go test -tags integration ./internal/metering/`): `TestMain` starts `localstack/snowflake` with testcontainers-go (`GenericContainer`, `LOCALSTACK_AUTH_TOKEN` passed through, readiness checked from the host over HTTPS on the mapped port) and provisions it with `init/01_platform.sf.sql`. Each test creates its own database from `init/02` and `init/03`, seeds a generated dataset through the API, runs in parallel with the others and drops its database at the end.
 
 The integration tests check concrete values computed independently from the generated events and the published price list:
 
