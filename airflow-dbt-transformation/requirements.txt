@@ -6,4 +6,6 @@
 --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.0.6/constraints-3.12.txt
 apache-airflow-providers-snowflake
 snowflake-connector-python
-astronomer-cosmos
+# not in the constraints file, so pinned here: the DAG relies on its virtualenv
+# execution mode and its custom parser
+astronomer-cosmos==1.16.0

@@ -57,10 +57,10 @@ profile_config = ProfileConfig(
 
 # dbt runs in its own virtual environment, so its dependencies cannot conflict
 # with the packages of Airflow. Cosmos creates the environment in the first dbt
-# task, installs the newest dbt-snowflake (which brings dbt-core) and reuses it
-# in the following tasks.
+# task, installs the newest dbt-snowflake 1.x (which brings dbt-core) and reuses
+# it in the following tasks.
 dbt_venv_dir = Path(os.environ["AIRFLOW_HOME"]) / "dbt_venv"
-dbt_requirements = ["dbt-snowflake"]
+dbt_requirements = ["dbt-snowflake<2"]
 
 
 @dag(schedule="@hourly",
@@ -69,6 +69,9 @@ dbt_requirements = ["dbt-snowflake"]
     dag_id="dbt_snowpark",
     # run one task at a time, to avoid concurrent CREATE TABLE statements
     max_active_tasks=1,
+    # and one DAG run at a time: max_active_tasks counts per run, and two runs
+    # that start together would both create the dbt virtual environment
+    max_active_runs=1,
 )
 def dbt_snowpark_dag():
     transform_data = DbtTaskGroup(
